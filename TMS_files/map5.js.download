@@ -1,0 +1,3187 @@
+
+
+
+
+var myCan= document.getElementById("myCanvas");
+
+
+
+
+
+       myCan.style.left= ($('#map').width()/2 -21)  + 'px'; 
+
+
+
+	myCan.style.top= ($('#map').height()/2 -21)  +'px'; 
+
+
+
+
+
+//===========================
+
+var highlightStyle = {
+
+
+
+  stroke: false
+
+
+
+};
+
+var highlightStyle1 = {
+
+
+
+  stroke: true, 
+
+
+
+};
+
+
+
+var highlight = L.geoJson(null);var highlight2 = L.geoJson(null);
+
+var highlights = L.layerGroup();
+
+var cek;
+
+var singdigit=0;
+
+var singxy;
+
+var singxy1;
+
+var singxys;
+
+var jarakluas="";var jarak;var luas;
+
+var ccx=0;var ccy=0;
+
+var curpvv='';var curm=''; var curIDplot='';var curS=0;
+
+var xGPS=106.6; yGPS=-0.678;
+
+var snapdigi=0;
+
+
+
+function currencyFormat(num) {
+
+  return  num.toFixed(6).replace(/(\d)(?=(\d{6})+(?!\d))/g, '$1,')
+
+}
+
+
+
+function deg2rad(deg) {
+
+  return deg * (Math.PI/180)
+
+}
+
+function getDistanceFromLatLonInKm(lat1,lon1,lat2,lon2) {
+
+  var R = 6371; // Radius of the earth in km
+
+  var dLat = deg2rad(lat2-lat1);  // deg2rad below
+
+  var dLon = deg2rad(lon2-lon1); 
+
+  var a = 
+
+    Math.sin(dLat/2) * Math.sin(dLat/2) +
+
+    Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * 
+
+    Math.sin(dLon/2) * Math.sin(dLon/2)
+
+    ; 
+
+  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+
+  var d = R * c; // Distance in km
+
+  return d;
+
+}
+
+
+
+function polygonArea(points,pengali) {
+
+
+
+ 
+
+  var X = Array();
+
+  var Y = Array();
+
+  var i;
+
+  for (i = 0; i < points.length; i++) {
+
+    X[i] = points[i][1]*pengali;
+
+    Y[i] = points[i][0]*pengali;
+
+    }
+
+  
+
+  numPoints=points.length;
+
+  var area = 0;         // Accumulates area in the loop
+
+  var j = points.length -1;  // The last vertex is the 'previous' one to the first
+
+
+
+  for (i=0; i<numPoints; i++) {
+
+    area = area +  (X[j]+X[i]) * (Y[j]-Y[i]);
+
+    j = i;  //j is previous vertex to i
+
+  }
+
+  return area/2;
+
+}
+
+
+
+
+
+
+
+var ttd=1; var tth=1;var ttw=1; var ttu=1;
+
+var batas_timur=1; var batas_selatan=1;
+
+
+
+var map;var bolehinfo=1;
+
+      var overlay; var idzone='';
+
+      var gMeta= new L.LayerGroup(); var markersLayer = new L.LayerGroup();  
+
+     var csrt='geoserver/wms?'; 
+
+              var overlay;  var mtdt="data/";
+
+            
+
+       var LOSM;   var Lmappa;    
+
+           var Icsrt;
+
+              
+
+      function init() { 
+
+         
+
+           var jsondata;var popup = L.popup();
+
+          var mapMinZoom = 4;
+
+          var mapMaxZoom = 21;
+
+         
+
+      //  map = L.map('map').setView([-3.7470475,114.9423855], 5 );
+
+        
+
+        map = L.map("map", {
+
+        zoom:5,
+
+         center: [-3.7470475,114.9423855 ],
+
+        zoomControl: false,
+
+        attributionControl: true
+
+});
+
+
+
+
+
+
+
+
+
+
+
+       
+
+       
+
+        
+
+  	
+
+         const d = new Date();
+
+         let time = d.getTime();
+
+         
+
+          LOSM = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+            attribution: "OSM <input  style='display:none'    type='range' min='0' max='1' step='0.1' value='1' oninput='LOSM.setOpacity(this.value)'>", opacity:1 ,
+
+             maxZoom: 21,
+
+             minZoom:3,
+
+        }).addTo(map);
+
+        
+
+//eval(function(p,a,c,k,e,r){e=function(c){return(c<a?'':e(parseInt(c/a)))+((c=c%a)>35?String.fromCharCode(c+29):c.toString(36))};if(!''.replace(/^/,String)){while(c--)r[e(c)]=k[c]||e(c);k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('4 g="2://h.5/i/j/k/{x}/{y}/{z}";4 l="2://m.n.6.5/o/p/q/r/{z}/{x}/{y}.s";4 t="2://u.w-A.B.5/C/7/8/D/E/9/a/{z}/{y}/{x}";4 F="2://G.H/I/b.c?J=1&K=0&x={x}&y={y}&z={z}&b=L&v=3";4 M="2://d.e.6.5/f/f.c?2://d.e.6.5/N/7/8/O/P/9/a/{z}/{y}/{x}";',52,52,'||https||var|id|go|rest|services|MapServer|tile|map|php|sigap|menlhk|proxy|mp1|mappa|main|ortho|all|mp2|bhumi|atrbpn|tiles|wmts|PDP|webmercator|png|rbi|portal||ina||||sdi|or|arcgis|RBI|Basemap|mp4|jejaringliterasi|net|bigmap|tl|bg|desa|htn|server|KLHK|B_Kawasan_Hutan_122021'.split('|'),0,{}))    
+
+var mp1="https://mappa.id/main/ortho/all/{x}/{y}/{z}";
+
+var mp2="https://bhumi.atrbpn.go.id/tiles/wmts/PDP/webmercator/{z}/{x}/{y}.png";
+
+var rbi="https://portal.ina-sdi.or.id/arcgis/rest/services/RBI/Basemap/MapServer/tile/{z}/{y}/{x}";
+
+var mp4="https://geofisunnes.com/bigmap/map.php?tl=1&bg=0&x={x}&y={y}&z={z}&map=desa&v=3";
+   mp4="https://kunmap.net/bigmap/map.php?tl=1&bg=0&x={x}&y={y}&z={z}&map=desa&v=3";
+
+
+var htn="https://sigap.menlhk.go.id/proxy/proxy.php?https://sigap.menlhk.go.id/server/rest/services/KLHK/B_Kawasan_Hutan_122021/MapServer/tile/{z}/{y}/{x}";
+
+
+
+htn="https://geoportal.menlhk.go.id/server/rest/services/SIGAP_Interaktif/Kawasan_Hutan/MapServer/tile/{z}/{y}/{x}";
+
+var spktbak="https://sipukat.kemendesa.go.id/map.php?tl=0&bg=0&x={x}&y={y}&z={z}&map=kws_6";
+
+
+
+var spkt="https://petadasar.atrbpn.net/100kota/?tl=0&bg=0&x={x}&y={y}&z={z}&map=kota&v=4"
+
+
+
+var rip2526 = L.tileLayer("", {
+
+            attribution: "",
+
+             maxZoom: 21,
+
+             minZoom:3,
+
+        });
+
+
+
+Lmappa= L.tileLayer(mp1, {
+
+            attribution: "<a href='https://mappa.id' target='mappa' >Mappa.id</a>&nbsp;&nbsp;",
+
+             maxZoom: 21,
+
+             minZoom:3,
+
+        });
+
+        
+
+Lspktbak= L.tileLayer(spkt, {
+
+            attribution: "<a href='https://sipukat.kemendesa.go.id/petaterpadu.php' target='sipukat' >SIPUKAT</a>&nbsp;&nbsp;",
+
+             maxZoom: 21,
+
+             minZoom:3,
+
+        });
+
+Lspkt= L.tileLayer(spkt, {
+
+            attribution: "",
+
+             maxZoom: 21,
+
+             minZoom:3,
+
+        });        
+
+        
+
+
+
+var att2="Snap <select id='vsnap'><option value=0></option> <option value=1>Nearet</option><option value=2 >Vertex Point</option></select><input type='button' value='Digitasi Luas' onclick=projectluas(-1);  >";
+
+Ldigiluas= L.tileLayer((srv + 'csrt/dgls/{x}/{y}/{z}/'+time), {
+
+            attribution: att2,
+
+             maxZoom: 21,
+
+             minZoom:3,
+
+        });
+
+        
+
+var Lpusdatin=L.tileLayer(mp2,{
+
+            attribution: '',
+
+             maxZoom: 21,
+
+             minZoom:3,
+
+        }
+
+
+
+);  
+
+
+
+
+
+//eval(function(p,a,c,k,e,r){e=function(c){return(c<a?'':e(parseInt(c/a)))+((c=c%a)>35?String.fromCharCode(c+29):c.toString(36))};if(!''.replace(/^/,String)){while(c--)r[e(c)]=k[c]||e(c);k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('1 2=\'8://9.a.b.c/d/e/f.g?h://i.3.3.j/k/4?\';1 l=6.m.4(2,{n:\'0:o,0:p,0:q,0:r\',s:7,t:\'u/v\',w:7,x:6.y.z,A:B,C:5});',39,39,'ppd|var|m2|20|wms||L|true|https|infradasar|atrbpn|go|id|infopdp|Handlers|proxy|ashx|http|10|118|geoserver|Ltopo|tileLayer|layers|bidangarea|perairan|transportasidarat|toponimi|tiled|format|image|png|transparent|crs|CRS|EPSG3857|maxZoom|21|minZoom'.split('|'),0,{}))    
+
+  
+
+var m2='https://infradasar.atrbpn.go.id/infopdp/Handlers/proxy.ashx?http://10.20.20.118/geoserver/wms?';
+
+var Ltopo=L.tileLayer.wms(m2,{layers:'ppd:bidangarea,ppd:perairan,ppd:transportasidarat,ppd:toponimi',tiled:true,format:'image/png',transparent:true,crs:L.CRS.EPSG3857,maxZoom:21,minZoom:5});      
+
+
+
+var grbi= L.tileLayer(rbi, {
+
+            attribution: '',
+
+             minZoom: 4, 
+
+              opacity:1 ,
+
+             maxZoom: 20
+
+        });
+
+desaku=L.tileLayer(mp4, {
+
+        minZoom: 8,
+
+        maxZoom: 21,
+
+        tms: false,
+
+        opacity: 0.6,
+
+        mapMinZoom: 8,
+
+        mapMaxZoom: 21
+
+      });
+
+ var ggi="https://google.hk/maps/vt?lyrs=s@189&gl=cn&x={x}&y={y}&z={z}";
+
+ 
+
+  var gg= L.tileLayer(ggi, {
+
+            attribution: '',
+
+             maxZoom: 21
+
+        });
+
+  var gs1="https://mt0.googleapis.com/vt?lyrs=m@267000000&src=apiv3&hl=en-US&x={x}&y={y}&z={z}&style=50,37%7Csmartmaps";
+
+    var gs= L.tileLayer(gs1, {
+
+            attribution: '',
+
+             maxZoom: 21
+
+        });
+
+
+
+
+
+//var gHutan= L.tileLayer(htn, {
+
+//            attribution: "<span style='color:#008bc7;cursor:pointer' onclick=kawhut();  >Kawasan Hutan (sigap.menlhk.go.id)</span>&nbsp;&nbsp;",
+
+//             maxZoom: 21,
+
+//             minZoom:5, opacity:0.99
+
+//        });
+
+
+
+//var L2="https://sigap.menlhk.go.id/proxy/proxy.php?https://sigap.menlhk.go.id/server/rest/services/KLHK/B_Kawasan_Hutan/MapServer/export?";
+
+
+
+
+
+
+
+
+
+//var gHutan=L.tileLayer.wms(L2,
+
+//  {layers:'show:0',tiled:true,format:'image/png',transparent:true,
+
+//   attribution: "<span style='color:#008bc7;cursor:pointer' onclick=kawhut();  >Kawasan Hutan (sigap.menlhk.go.id)</span>&nbsp;&nbsp;",
+
+//  crs:L.CRS.EPSG3857,maxZoom:21,minZoom:5,opacity:0.95,tileSize: 512,f:'image'});
+
+
+
+var L2="https://sigap.menlhk.go.id/server/rest/services/KLHK/B_Kawasan_Hutan/MapServer/tile/{z}/{y}/{x}?blankTile=false";
+
+    L2="https://geoportal.menlhk.go.id/server/rest/services/SIGAP_Interaktif/Kawasan_Hutan/MapServer/tile/{z}/{y}/{x}";
+
+
+
+ var gHutan= L.tileLayer(L2, {
+
+            attribution: "<span style='color:#008bc7;cursor:pointer' onclick=kawhut();  >Kawasan Hutan (sigap.menlhk.go.id)</span>&nbsp;&nbsp;",
+
+             maxZoom: 21,
+
+             minZoom:5, opacity:0.99
+
+        });
+
+
+
+
+
+        
+
+var Ltpnm= L.tileLayer(srv+'csrt/tpnm/{x}/{y}/{z}/'+tt,{          
+
+             maxZoom:21,
+
+             minZoom:12,tms: false, attribution: " Toponimi  &nbsp;",
+
+        });
+
+        var ttt=122023;
+
+//   var Lpdp= L.tileLayer('https://petadasar.atrbpn.go.id/main/wms/{x}/{y}/{z}/'+tt,{        
+
+//var Lpdp= L.tileLayer(srv+'csrt/jpg/{x}/{y}/{z}/'+tt,{   
+
+//var Lpdp= L.tileLayer('https://petadasar.atrbpn.go.id/main/wms/{x}/{y}/{z}/'+ttt,{
+
+var Lpdp=L.tileLayer('https://petadasar.atrbpn.go.id/wms/?d={x}/{y}/{z}/2',{
+
+    
+
+             maxZoom:22,
+
+             minZoom:12,tms: false, attribution: "CSRT-Foto Airbone - Drone   &nbsp;",
+
+        }).addTo(map);;
+
+
+
+
+
+var Lberawak= L.tileLayer("https://petadasar.atrbpn.go.id/wms/?d={x}/{y}/{z}/f",{
+
+             maxZoom: 21,
+
+             minZoom:16,
+
+            tms: false, attribution: ''
+
+        });
+
+        //jpg3
+
+var Ltakberawak= L.tileLayer("https://petadasar.atrbpn.go.id/wms/?d={x}/{y}/{z}/d",{
+
+             maxZoom: 21,
+
+             minZoom:16,
+
+            tms: false, attribution: ''
+
+        }); 
+
+        
+
+var Lverivikasi= L.tileLayer(srv+"csrt/ttkver/{x}/{y}/{z}/"+ts,{
+
+             maxZoom: 21,
+
+             minZoom:12,
+
+            tms: false, attribution: ''
+
+        });  
+
+        
+
+        //jpg1
+
+var Lcsrt= L.tileLayer("https://petadasar.atrbpn.go.id/wms/?d={x}/{y}/{z}/c",{
+
+             maxZoom: 19,
+
+             minZoom:12,
+
+            tms: false, attribution: ''
+
+        });         
+
+//Icsrt= L.tileLayer(srv+'csrt/idx/{x}/{y}/{z}/'+tt+'/0',{          
+
+ //Icsrt= L.tileLayer('https://petadasar.atrbpn.go.id/main/tmi/{x}/{y}/{z}/'+tt+'/0',{
+
+ //Icsrt= L.tileLayer('https://petadasar.atrbpn.go.id/tmi/?d={x}/{y}/{z}/2024/0',{
+
+     
+
+ //Icsrt= L.tileLayer('https://petadasar.atrbpn.net/wms/?d={x}/{y}/{z}/2024/0',{
+
+  Icsrt= L.tileLayer('https://petadasar.atrbpn.go.id/main/tmi/{x}/{y}/{z}/2024/0',{   
+
+           
+
+             maxZoom:19,
+
+             minZoom:5,
+
+        }).addTo(map);
+
+        
+
+
+
+
+
+var zoomControl = L.control.zoom({
+
+  position: "bottomright",
+
+  metric: false,
+
+}).addTo(map);
+
+
+
+
+
+
+
+
+
+
+
+
+
+map.on('mousemove', function(e){
+
+          var y=e.latlng.lat;
+
+         var x=e.latlng.lng;
+
+        
+
+         infopos(x,y);
+
+          ccx=x;ccy=y;
+
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+function infopos(x,y)
+
+{
+
+    
+
+    ttd= (map.getBounds().getEast() - map.getBounds().getWest());
+
+    ttu=map.getBounds().getNorth() - map.getBounds().getSouth();
+
+    var elem = document.getElementById("map");
+
+ if(elem) {
+
+   var rect = elem.getBoundingClientRect();
+
+   tth= rect.height;  ttw= rect.width;  
+
+    }
+
+    
+
+  batas_timur= map.getBounds().getEast() - ttd*(50/ttw); 
+
+  batas_selatan= map.getBounds().getSouth() + ttd*(150/ttw); 
+
+    
+
+    
+
+  $("#koordku").html( currencyFormat(x) +"  "+currencyFormat(y)+"<br>Level: "+map.getZoom() + "<br>" + jarakluas );
+
+}
+
+
+
+var command0 = L.control({
+
+        position: "topleft"
+
+      });
+
+
+
+command0.onAdd = function(map) {
+
+        var div = L.DomUtil.create('div', 'command1');div1="";
+
+        div1="<div  id='yangonline' style='color:#fff' ></div>";
+
+        
+
+
+
+
+
+        div.innerHTML=div1;
+
+
+
+        return div;
+
+      };
+
+
+
+      command0.addTo(map);
+
+
+
+
+
+var command1 = L.control({
+
+        position: "bottomleft"
+
+      });
+
+
+
+command1.onAdd = function(map) {
+
+        var div = L.DomUtil.create('div', 'command1');div1="";
+
+        div1="<div  onclick=projectluas(-1);   style='cursor:pointer;display:none' >&nbsp;<img src='"+srv+"r.png' width=25px height=25px></div><div style='height:8px' ></div>";//onclick='siapdigit();
+
+        div1 += "<div id='koordku' style='color:#fff' ></div>";
+
+
+
+
+
+        div.innerHTML=div1;
+
+
+
+        return div;
+
+      };
+
+
+
+      command1.addTo(map);
+
+
+
+
+
+var command2 = L.control({
+
+        position: "bottomright",
+
+        collapsed: true
+
+      });
+
+
+
+      command2.onAdd = function(map) {
+
+        var div = L.DomUtil.create('div', 'command1');
+
+
+
+        div1 = "<div onclick=rekapmbtiles(); style='zIndex:99999;cursor:pointer; border-radius: 4px 4px 4px 4px;' >&nbsp;<img  onclick='bolehinfo=0;'   src='https://petadasar.atrbpn.go.id/stt.png' width=20px height=20px alt='MBTILES' >&nbsp;</div>";
+
+         div1+= "<div onclick=diadesa(); style='zIndex:99999;cursor:pointer; border-radius: 4px 4px 4px 4px;' >&nbsp;<img  onclick='bolehinfo=0;'   src='https://petadasar.atrbpn.go.id/cari.png' width=20px height=20px alt='Query Desa' >&nbsp;</div>";
+
+         div1+= "<div  onclick=bukadtm('https://petadasar.atrbpn.go.id/main/viewdtm/53726_34380/#17.91/-8.785499/115.151876/0/62') >&nbsp;<img     src='https://petadasar.atrbpn.go.id/assets/images/dtm.png' width=20px height=20px alt='DTM' >&nbsp;</div>";
+
+         div1+= "<div  onclick=bukalod('https://petadasar.atrbpn.go.id/viewlod/') >&nbsp;<img     src='https://petadasar.atrbpn.go.id/assets/images/lod.png' width=20px height=20px alt='LOD1' >&nbsp;</div>";
+
+         div1+= "<div  onclick=buka('https://petadasar.atrbpn.go.id/slidebar/') >&nbsp;<img     src='https://petadasar.atrbpn.go.id/slide.png' width=20px height=20px alt='Slide Bar' >&nbsp;</div>";
+
+                
+
+
+
+      //  div1="<button class='btn'><i class='fa fa-home'></i></button>";
+
+
+
+    if(email>'')
+
+        {
+
+             if(aprv>'')
+
+          {
+
+           // div1+="<div onclick=verval() style='z-index:99999;cursor:pointer; border-radius: 4px 4px 4px 4px;' >&nbsp;<img    src='https://petadasar.atrbpn.go.id/aprv.png' width=20px height=20px alt='Status MBTILESd' >&nbsp;</div>";
+
+          }    
+
+        }
+
+         
+
+        div.innerHTML=div1;
+
+
+
+        return div;
+
+      };
+
+
+
+      command2.addTo(map);
+
+
+
+//==================
+
+
+
+/* GPS enabled geolocation control set to follow the user's location */
+
+
+
+var locateControl = L.control.locate({
+
+
+
+  position: "bottomleft",
+
+
+
+  drawCircle: true,
+
+
+
+  follow: true,
+
+
+
+  setView: true,
+
+
+
+  keepCurrentZoomLevel: true,
+
+
+
+  markerStyle: {
+
+
+
+    weight: 1,
+
+
+
+    opacity: 0.8,
+
+
+
+    fillOpacity: 0.8
+
+
+
+  },
+
+
+
+  circleStyle: {
+
+
+
+    weight: 1,
+
+
+
+    clickable: false
+
+
+
+  },
+
+
+
+  icon: "fa-solid fa-location-crosshairs",
+
+
+
+  metric: false,
+
+
+
+  strings: {
+
+
+
+    title: "My location",
+
+
+
+    popup: "You are within {distance} {unit} from this point",
+
+
+
+    outsideMapBoundsMsg: "You seem located outside the boundaries of the map"
+
+
+
+  },
+
+
+
+  locateOptions: {
+
+
+
+    maxZoom: 18,
+
+
+
+    watch: true,
+
+
+
+    enableHighAccuracy: true,
+
+
+
+    maximumAge: 10000,
+
+
+
+    timeout: 10000
+
+
+
+  }
+
+
+
+}).addTo(map);
+
+
+
+
+
+//==================
+
+
+
+       
+
+          
+
+    
+
+    // var baseLayers={"Peta Dasar":Lpdp,"Foto Airbone BIG":Lberawak,"Foto Drone":Ltakberawak,"Mappa":Lmappa,"CSRT BIG":Lcsrt,"PDP Lama":Lpusdatin,"RBI":grbi};
+
+     
+
+      var baseLayers={"Peta Dasar":Lpdp,"Foto Airbone BIG":Lberawak,"Foto Drone":Ltakberawak,"Mappa":Lmappa,"CSRT BIG":Lcsrt};
+
+     
+
+     
+
+     
+
+    var groupedOverlays={"Kawasan Hutan":gHutan , "Index ":Icsrt , "Google Street":gs,"Desa/Kecamatan":desaku,"Toponimi":Ltpnm ,"Uji Ketelitian": Lverivikasi ,
+
+        "Digitasi Luas" :Ldigiluas ,
+
+        "Rencana Ilasp <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PTSL 2025-2026" : rip2526,
+
+        "Rencana Ilasp <br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Digital Twin<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2027-2029":Lspkt 
+
+        
+
+        
+
+    };//"OSM":LOSM ,
+
+    var layerControl =L.control.layers(baseLayers, groupedOverlays).addTo(map);
+
+    
+
+    //LOSM.bringToFront();
+
+    LOSM.bringToBack();
+
+   
+
+
+
+        var x9=0;
+
+       
+
+        $('.leaflet-control-layers-selector').on("click",function(e){
+
+            pilindex(); 
+
+        });
+
+         eval(function(p,a,c,k,e,r){e=String;if(!''.replace(/^/,String)){while(c--)r[c]=k[c]||c;k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('0 1=2(3);',4,4,'var|em|btoa|email'.split('|'),0,{}))
+
+ 
+
+ 
+
+ eval(function(p,a,c,k,e,r){e=function(c){return(c<a?'':e(parseInt(c/a)))+((c=c%a)>35?String.fromCharCode(c+29):c.toString(36))};if(!''.replace(/^/,String)){while(c--)r[e(c)]=k[c]||e(c);k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('g 9=h();9[0]="d.i,-7.j,d.k,-7.l|m/n/";9[1]="b.o,-6.p,b.q,-6.r|c/s/";9[2]="a.t,-6.u,a.v,-6.w|x/y/";9[3]="b.z,-6.A,b.B,-6.C|c/D/";9[4]="e.E,-6.F,e.G,-6.H|c/I/";9[5]="f.J,-8.K,f.L,-8.M|N/O/";9[6]="a.P,-6.Q,b.R,-6.S|c/T/";9[7]="a.U,-6.V,a.W,-6.X|c/Y/";9[8]="a.Z,-6.10,a.11,-6.12|13/14/";',62,67,'|||||||||Gdaf|106|107|jabar|112|108|115|var|Array|61241062|35425039|85010829|19155997|jatim|fu_surabaya5k17t|54105861|97185609|74219766|83242884|kota_bandung|6355551|36259229|78020696|22692555|banten|fu_tangsel1k16t|259061|36249746|35900552|217208|fu_karawang1k16t|401016|81771922|61397448|677908|fu_cirebon1k16t|0835802|84957435|31813829|49888856|bali|fu_bali1k16t|894888|40389989|05078232|166348|big_bekasi5k14t|72880647|68799786|93915934|35373477|big_bogor5k14t|66655324|36088585|98124162|08321991|dki|big_dki5k16t'.split('|'),0,{}))
+
+
+
+     map.on('zoomend',function(e){
+
+	
+
+	var currZoom = map.getZoom();
+
+          curX=(map.getBounds().getEast()+map.getBounds().getWest())/2;
+
+          cury=(map.getBounds().getNorth()+ map.getBounds().getSouth())/2;
+
+           for(j=0;j<9;j++)
+
+             {
+
+                
+
+                k=Gdaf[j].split("|");
+
+                u=k[1];
+
+                k=k[0].split(",");
+
+                dalam=1;
+
+                x1=k[0]*1;y1=k[1]*1;x2=k[2]*1;y2=k[3]*1;
+
+
+
+                // alert(x1+',' + y1 +','+x2+','+y2); 
+
+                if( curX < x1) {dalam=0;}
+
+                if( curX > x2) {dalam=0;}
+
+                if( cury < y1) {dalam=0;}
+
+                if( cury > y2) {dalam=0;}
+
+                  // alert(dalam);
+
+                if(dalam==1)  //pusdatin
+
+                {
+
+                  url2="https://xyz.atrbpn.go.id/maptile/"+u+"{z}/{x}/{y}.png"; 
+
+                  Lpusdatin.setUrl(url2);
+
+                }
+
+             }
+
+           
+
+           
+
+        });
+
+        
+
+        highlight.on("click", function (event) {
+
+             myCan.style.display="none";
+
+            if(is_pluasbaru==1)
+
+            {
+
+                $.post(srv+'main/aoipluas', { pol:singxys ,eml:email,jarakluas:jarakluas }, function(data){ 
+
+               
+
+              if(data>'')
+
+               { 
+
+                 
+
+                  document.getElementById('isi_dialog2').innerHTML=data;//+" <div class='dialog_form_actions'><button type='button' onclick='siapdigit();closeDialog(this)'>Close</button></div>"; 
+
+                 openDialog('dialog2',this);
+
+               }
+
+                  
+
+               });
+
+               
+
+               return;
+
+            }
+
+           
+
+            if((email>"") && ( aprv =='1'))
+
+            {
+
+            
+
+            
+
+              
+
+               $.post(srv+'main/aoipvv', { pol:singxys ,eml:email }, function(data){ 
+
+              if(data>'')
+
+               { 
+
+                 
+
+                 document.getElementById('dialog1').innerHTML=data+" <div class='dialog_form_actions'><button type='button' onclick='siapdigit();closeDialog(this)'>Close</button></div>"; 
+
+                 openDialog('dialog1',this);
+
+               }
+
+                  
+
+               });
+
+              
+
+            }
+
+        });
+
+        map.on("click",function(e){
+
+           
+
+         var yc=e.latlng.lat;var xc=e.latlng.lng;
+
+          markersLayer.clearLayers();
+
+          dalamkotak=0;
+
+           if(indexklik==1)
+
+            {
+
+             dalamkotak=1;
+
+            }
+
+         
+
+         //  if(xc>batas_timur)
+
+         //  {
+
+            
+
+          //   if(yc<batas_selatan)
+
+        //    {
+
+             
+
+          //     dalamkotak=0;
+
+        //     }
+
+          // }
+
+//alert(xc +'|'+batas_timur + '|'+yc +'|' batas_selatan);
+
+          if((dalamkotak==1)&&(curpili<5))
+
+          {
+
+         
+
+              $.post(srvb +'main/metaxy', { x: xc, y: yc , em :em, srv:srvb,Gfas:Gfas }, function(data){
+
+              if(data>'')
+
+               { 
+
+                 
+
+                  if(bolehinfo==1)
+
+                   {
+
+                  dt=data.split("[]");
+
+                  document.getElementById('isi_dialog2').innerHTML=dt[0];
+
+                  //===============
+
+                   highlight.clearLayers();
+
+                    if(dt[1]>"")
+
+                    {
+
+                     
+
+                        var s=dt[1];s=s.split(",");var kt=Array();
+
+                     
+
+                      kt[0]=Array(s[1]*1,s[0]*1);kt[1]=Array(s[1]*1,s[2]*1);
+
+                      kt[2]=Array(s[3]*1,s[2]*1);kt[3]=Array(s[3]*1,s[0]*1);
+
+
+
+                       var marker4=new L.polygon(kt);
+
+                        marker4.on('click', function (e) {
+
+                              highlight.clearLayers();
+
+                            }); 
+
+                       highlight.addLayer(marker4);
+
+                     
+
+                    }
+
+                      if(dt[2]>"")
+
+                    {
+
+                      var s=dt[2];s=s.split(",");var kt=Array();
+
+                     
+
+                      kt[0]=Array(s[1]*1,s[0]*1);kt[1]=Array(s[1]*1,s[2]*1);
+
+                      kt[2]=Array(s[3]*1,s[2]*1);kt[3]=Array(s[3]*1,s[0]*1);
+
+
+
+                       var marker3=new L.polygon(kt);
+
+                        marker3.on('click', function (e) {
+
+                              highlight.clearLayers();
+
+                            }); 
+
+                       highlight.addLayer(marker3); 
+
+                    }
+
+                       map.addLayer(highlight);
+
+                  //================
+
+                  openDialog('dialog2',this);
+
+                    //alert(dt[3]);
+
+                      infodtm(dt[0],dt[3],dt[4]);
+
+                   }
+
+                   bolehinfo=1;
+
+               }
+
+              });
+
+            
+
+          } 
+
+          
+
+       });    
+
+      }
+
+      function infodtm(s3,x3,y3)
+
+      { 
+
+          var ul4='https://petadasar.atrbpn.go.id/main/adadtm/xyz/'+x3+'/'+y3;
+
+          document.getElementById('isi_dialog2').innerHTML=s3; //+'<br>'+ul4;
+
+         
+
+                       $.post(ul4 , {em :1}, function(data){
+
+                           if(data>'')
+
+                           {
+
+                          document.getElementById('isi_dialog2').innerHTML=s3+"<span  style='cursor:pointer;color:#44d' onclick=viewxyz('',"+data+");>DSM</span><br>";
+
+                           }
+
+                       });      
+
+                      
+
+      }
+
+       function diverifikasi(m)
+
+     {
+
+      			$.post(svrb  + 'main/diverifikasi/', {
+
+				m: btoa(m)
+
+			}, function(data) {
+
+				if (data > '') {
+
+					document.getElementById('isi_verifikasi').innerHTML=data;
+
+				}} );
+
+     }
+
+      function divalidasi(m)
+
+     {
+
+          let nilai = prompt("Hasil validasi, 0:tidak_valid 1:valid", "1");
+
+
+
+           if (nilai != null) {
+
+      			$.post( srvb + 'main/divalidasi/', {
+
+				m: btoa(m),
+
+				p: btoa((nilai*1))
+
+			}, function(data) {
+
+				if (data > '') {
+
+					document.getElementById('isi_validasi').innerHTML=data;
+
+				}} );
+
+          }
+
+     }
+
+      function showICP()
+
+     {
+
+        var dt=document.getElementById('isi_icp').innerHTML;
+
+        dt=dt.split(";");
+
+         x1=dt[1]*1;y1=dt[2]*1;x2=dt[3]*1;y2=dt[4]*1;
+
+
+
+         map.setView([y1,x1],21);
+
+        var latlngs = [[y1,x1], [y2,x2]];
+
+        var polyline = L.polyline(latlngs, {color: 'red'});
+
+        highlight.clearLayers();
+
+        highlight.addLayer(polyline);
+
+        map.addLayer(highlight);
+
+         dx=getDistanceFromLatLonInKm(x1,y1,x2,y1)*1000;
+
+        dy=getDistanceFromLatLonInKm(x1,y1,x1,y2)*1000;
+
+         dx=Math.round(dx*1000)/1000;
+
+         dy=Math.round(dy*1000)/1000;
+
+
+
+        alert("dx="+dx + " m   dy=" + dy+ " m");
+
+     }	
+
+     function tambahICP(m,x,y)
+
+     {     var dx=0.15/110000;
+
+             x1=Math.round((x+dx)*1000000)/1000000;y1=Math.round((y+dx)*1000000)/1000000;
+
+             x=Math.round(x*1000000)/1000000;
+
+             y=Math.round(y*1000000)/1000000;
+
+
+
+           var df="1;"+x1+";"+y1+";"+x+";"+y;
+
+            
+
+          let nilai = prompt("No;X_GPS;Y_GPS;X_ORTHO;Y_ORTHO ", df);
+
+          if (nilai != null) {
+
+      			$.post( srvb + 'main/tambahICP/', {
+
+				m: btoa(m),
+
+				p: btoa(nilai)
+
+			}, function(data) { 
+
+				if (data > '') {
+
+					document.getElementById('isi_icp').innerHTML=data;
+
+				}} );
+
+          }
+
+     }
+
+
+
+     function bukaakses()
+
+     {
+
+	     bolehinfo=0;
+
+	   if(aprv>"")
+
+        {
+
+          //alert('Akun belum didaftar untuk fitur ini');
+
+          openDialog('dialog2', this);
+
+        }
+
+     }
+
+     var ntpnm=0;
+
+     function showtpnm(q='tpnm',li=0)
+
+     {
+
+       alert(1);
+
+            fl1=document.getElementById('filter14').value;  alert(fl1);
+
+         if(li==-1)
+
+         {
+
+             li=0; fl2='';fl1='';
+
+         }else
+
+         {
+
+                  
+
+          fl2=document.getElementById('filter24').value;alert(fl2);
+
+         } 
+
+           openDialog('dialog4', this);
+
+           document.getElementById('hasilquery4').innerHTML='Tunggu........';
+
+         $.post( srvb+"main/daftar",{ q: btoa(q), li:li ,fl1:fl1 ,fl2:fl2  }, function( data ) {
+
+            
+
+             document.getElementById('hasilquery4').innerHTML= data ;
+
+             
+
+            // window.location.hash='hasilquery';
+
+          });
+
+     }
+
+     function ok_info(ni)
+
+     {
+
+         bolehinfo=ni;
+
+     }
+
+     function update2()
+
+     {
+
+        $.post("data/log/",{a:idzone} ,function(data, status){
+
+       
+
+          document.getElementById('form91a').innerHTML="<br><iframe name=ifzone   width=200 ></iframe><form id=f16 target=ifzone  action='data/update/'  method='post' ><input type=hidden name=id_zone value='"+idzone+"'></form>";
+
+          document.getElementById('f16').submit();
+
+       });
+
+     }
+
+     function kecsrt(m)
+
+     {
+
+         if (confirm("Pindah ke CSRT?")){
+
+               $.post(srv +'csrt/kecsrt', { m:m }, function(data){
+
+              if(data>'')
+
+                {
+
+                   alert (data);
+
+                }
+
+               });       
+
+            }
+
+         
+
+     }
+
+      function kefu(m)
+
+     {
+
+         if (confirm("Pindah ke foto udara?")){
+
+               $.post(srv +'csrt/kefu', { m:m }, function(data){
+
+              if(data>'')
+
+                {
+
+                   alert (data);
+
+                }
+
+               });       
+
+            }
+
+         
+
+     }
+
+     function kedrone(m)
+
+     {
+
+         if (confirm("Pindah ke foto drone?")){
+
+               $.post(srv +'csrt/kedrone', { m:m }, function(data){
+
+              if(data>'')
+
+                {
+
+                   alert (data);
+
+                }
+
+               });       
+
+            }  
+
+     }
+
+     function hapus(m)
+
+     {
+
+          if (confirm("Delete MBTILES?")){
+
+               $.post(srvb +'main/hapus', { m:m }, function(data){
+
+              if(data>'')
+
+                {
+
+                   alert (data);
+
+                }
+
+               });       
+
+            }
+
+        
+
+     }
+
+     function kawhut()
+
+     {
+
+       document.getElementById('isi_dialog2').innerHTML="<table width=100%><tr><td align=center> <img src='../../dist/img/kawasan_hutan.png' height=250px width=350px ></td></tr><tr><td style='font-family: Tahoma' > <p><b>Disclaimer</b></p><p>Data dan informasi yang disajikan mengacu kepada:<br> <a href='https://sigap.menlhk.go.id/sigap/peta-interaktif' target='hutan'> https://sigap.menlhk.go.id/sigap/peta-interaktif </a> ,  informasi yang disajikan tidak mengikat secara hukum sehingga tidak bisa dijadikan sebagai alat bukti yang sah.</p></td></tr></table>";
+
+                  openDialog('dialog2',this);  
+
+         
+
+     }
+
+     var indexklik=1;
+
+     var pili=0;
+
+     var curpili=0;
+
+     function pilindex()
+
+     {
+
+          
+
+          for(ii=0;ii<5  ; ii++)
+
+          {
+
+              if ($('.leaflet-control-layers-selector')[ii].checked === true ) { pili=ii;} 
+
+          }
+
+          if ($('.leaflet-control-layers-selector')[7].checked === true ) {indexklik=1;}else {indexklik=0;} 
+
+          if (curpili == pili)
+
+          { } else
+
+          {
+
+            curpili = pili;  t2=21289;
+
+            if(curpili==1){t2='f';}
+
+            if(curpili==2){t2='d';}
+
+            if(curpili==3){t2='m';}
+
+            if(curpili==4){t2='c';}
+
+            
+
+            var url2='https://petadasar.atrbpn.go.id/main/tmi/{x}/{y}/{z}/'+t2+'/';//+curpili;
+
+            Icsrt.setUrl(url2);
+
+          }
+
+          //alert(pili+' '+indexklik);
+
+     }
+
+     function daftar(q,li=0)
+
+     {
+
+      
+
+           
+
+        
+
+         if(li==-1)
+
+         {
+
+             li=0; fl2='';fl1='';
+
+         }else
+
+         {
+
+            fl1=document.getElementById('filter1').value;       
+
+          fl2=document.getElementById('filter2').value
+
+         } 
+
+         
+
+           document.getElementById('hasilquery').innerHTML='Tunggu........';
+
+         $.post( srvb+"main/daftar",{ q: btoa(q), li:li ,fl1:fl1 ,fl2:fl2  }, function( data ) {
+
+             document.getElementById('hasilquery').innerHTML= data ;
+
+            // window.location.hash='hasilquery';
+
+            isidialog1a=document.getElementById('dialog1').innerHTML;
+
+          });
+
+     }
+
+     function detil(m,k,t,n=0,tbl='data')
+
+     {
+
+       
+
+       if(n==1)
+
+       {
+
+         closeDialog(t);
+
+       } 
+
+          $.post( srvb+"main/meta",{ x: m, k:k,tbl:tbl ,em:email , Gfas:Gfas}, function( data ) {
+
+
+
+              if(data>'')
+
+              {
+
+                  
+
+                  document.getElementById('isi_dialog2').innerHTML=data;
+
+                  openDialog('dialog2',this);  
+
+              }
+
+          });      
+
+     }
+
+     
+
+     function caridesa()
+
+     {
+
+         
+
+          var url2= srv + 'main/desakiri/';
+
+          var namadesa=document.getElementById('idcari').value;
+
+           
+
+        $.post(url2,{id:namadesa},function(data)
+
+         { 
+
+         
+
+           document.getElementById('hasilcaridesa').innerHTML = data;
+
+           isidialog1c=document.getElementById('dialog1').innerHTML;
+
+         });
+
+     }
+
+     function goko(y,x)
+
+     {
+
+        map.setView([y,x],15);
+
+     }
+
+
+
+function doklikklik(tambah)
+
+{
+
+if(singnxy==0)
+
+    {
+
+     if (tambah==1) { singxy=Array();}
+
+    }else
+
+    {
+
+     
+
+     if (tambah==1){  singxys+="|";}
+
+      
+
+    }
+
+     if (tambah==1)
+
+     {
+
+      singxy[singnxy]=Array(sy,sx);singxys+=sx+";"+sy;
+
+      singnxy++;
+
+      
+
+     }
+
+    if(singnxy>0)
+
+    {
+
+      var marker3=new  L.polyline(singxy,highlightStyle1);
+
+      singxy[singnxy]=singxy[0];
+
+      var marker4=new L.polygon(singxy,highlightStyle);
+
+      if(singnxy>1)
+
+      {
+
+     
+
+        var lat1=singxy[singnxy-2][0];  
+
+        var lon1=singxy[singnxy-2][1];
+
+     	var lat2=singxy[singnxy-1][0];
+
+     	var lon2=singxy[singnxy-1][1];
+
+        jrk=getDistanceFromLatLonInKm(lat1,lon1,lat2,lon2);
+
+        jrk=Math.round(jrk*10000)/10;
+
+        jarak+=jrk;
+
+        jrk=getDistanceFromLatLonInKm(lat1,lon1,(lat1+0.01),lon1)*100000;
+
+        luas=polygonArea(singxy,jrk);if(luas<0){luas=0-luas;}
+
+        luas=luas/10000;
+
+        luas2=Math.round(luas*100)/100;
+
+        j1=jarak.toFixed(1);
+
+        l1=luas.toFixed(3);
+
+        j2=j1.toLocaleString('en-US');l2=l1.toLocaleString('en-US')
+
+        jarakluas="jarak:"+ j1 +" m   luas:"+ l2 +" ha";
+
+      }
+
+      highlight.addLayer(marker4);
+
+      highlight.addLayer(marker3);
+
+      map.addLayer(highlight);
+
+      $("#koordku").html( ccx.toFixed(5) +"  "+ ccy.toFixed(5)+"<br>Level: "+map.getZoom() + "<br>" + jarakluas );
+
+    }//singnxy
+
+
+
+}
+
+
+
+function derder()
+
+
+
+{
+
+  bolehinfo=0;
+
+  cek=1;sx=(map.getBounds().getEast()+map.getBounds().getWest())/2;
+
+
+
+  sy=(map.getBounds().getNorth()+map.getBounds().getSouth())/2;
+
+  if(kodedigit==1)
+
+  {
+
+    tambahkan(sx,sy);
+
+    return "";
+
+  }
+
+  if(kodedigit==10)
+
+  {
+
+    geserkan(sx,sy);
+
+    return "";
+
+  }
+
+
+
+
+
+  highlight.clearLayers();
+
+  
+
+  if(singdigit==1)
+
+  {
+
+    cek=0;
+
+    terpenuhi=1;
+
+    if(is_pluasbaru==1)
+
+    {
+
+      snap2=document.getElementById('vsnap').value;
+
+      if( snap2 > 0)
+
+      {
+
+          //singgih 
+
+           $.post( srv+"main/getsnap",{ s:snap2,x:sx,y:sy,z:map.getZoom() }, function( data ) {
+
+           //alert(data);
+
+             if(data>"") 
+
+             {
+
+                d2=data.split("|");
+
+                n=d2.length;
+
+              
+
+                if(n>0) 
+
+                {
+
+                 sx=d2[0]*1;sy=d2[1]*1;
+
+
+
+
+
+                 doklikklik(1);
+
+                } else 
+
+                {
+
+                 
+
+                  doklikklik(0);
+
+                }
+
+             }else
+
+             {
+
+                  alert('gagal snap');
+
+                 doklikklik(0);
+
+             }
+
+          });
+
+          terpenuhi=0;
+
+      }
+
+    }
+
+    if(terpenuhi==1)
+
+    {
+
+     doklikklik(1);
+
+    }
+
+    
+
+  }
+
+}
+
+
+
+
+
+ function dorefresh(){
+
+      d1 = new Date();
+
+      vn = d1.getTime();
+
+      Lpdp.setUrl("https://petadasar.atrbpn.go.id/wms/?d={x}/{y}/{z}/"+vn);
+
+      Icsrt.setUrl("https://petadasar.atrbpn.go.id/main/tmi/{x}/{y}/{z}/"+vn+"/0");
+
+       
+
+      
+
+     }
+
+ function dorefresh2(){
+
+      d1 = new Date();
+
+      vn = d1.getTime();
+
+      Ldigiluas.setUrl(srv+"csrt/dgls/{x}/{y}/{z}/"+vn); 
+
+     }
+
+
+
+
+
+function dodelete(u,m)
+
+     {
+
+          let komentar = prompt("Alasan didelete:", "");
+
+
+
+           if (komentar != null) 
+
+           {
+
+               if(komentar>'')
+
+               {
+
+            
+
+              $.post( u ,{ komentar:komentar ,m:m ,eml:email}, function( data ) {
+
+              if(data>'')
+
+               {
+
+                     alert(data);
+
+                     dorefresh();
+
+               }
+
+             });
+
+               }
+
+               
+
+           }   
+
+     }
+
+
+
+ function dounduh(u)
+
+     {
+
+        
+
+         let komentar = prompt("Keperluan download Mbtiles untuk:", "");
+
+
+
+           if (komentar != null) 
+
+           {
+
+               if(komentar>'')
+
+               {
+
+           
+
+              $.post( u ,{ komentar:komentar , srvb: srv, email:email  }, function( data ) {
+
+              if(data>'')
+
+               {
+
+                    // alert(data);
+
+                       document.getElementById('klikdownload').click();
+
+               }
+
+             });
+
+               }
+
+               
+
+           }   
+
+     }
+
+
+
+function nilai(n,t,m)
+
+{
+
+   let komentar = prompt("Komentar penilaian:", "");
+
+
+
+           if (komentar != null) {
+
+               
+
+  var v= (n+'|'+t+'|'+m+'|'+email+'|'+nilai+'|');
+
+  
+
+  document.getElementById('dnilai').style.display='none';
+
+   $.post( srv+"main/berinilai",{ v: btoa(v) ,k:komentar }, function( data ) {
+
+           alert(data);
+
+          });
+
+           }
+
+}
+
+function rekapmbtiles()
+
+{
+
+ bolehinfo=0;
+
+ document.getElementById('dialog1').innerHTML=isidialog1a;
+
+ openDialog('dialog1', this);
+
+}
+
+
+
+
+
+ function daftarluas(li=0)
+
+     {
+
+      
+
+           
+
+         myCan.style.display="none";
+
+         if(li==-1)
+
+         {
+
+             li=0; fl2='';fl1='';
+
+         }else
+
+         {
+
+                
+
+          fl2=document.getElementById('filter2ver').value
+
+         } 
+
+            
+
+           
+
+           document.getElementById('hasilrowsver').innerHTML='Tunggu........';
+
+         $.post( srv+"main/projectluas/",{  li:li  ,fl2:fl2,a:aprv,eml:email  }, function( data ) {
+
+            
+
+             document.getElementById('hasilrowsver').innerHTML= data ;
+
+           
+
+              isidialog1b=document.getElementById('dialog1').innerHTML;
+
+             
+
+              document.getElementById('isiver').innerHTML='';
+
+          });
+
+     }
+
+
+
+
+
+ 
+
+
+
+ function daftarver(li=0)
+
+     {
+
+      
+
+           
+
+         myCan.style.display="none";
+
+         if(li==-1)
+
+         {
+
+             li=0; fl2='';fl1='';
+
+         }else
+
+         {
+
+                
+
+          fl2=document.getElementById('filter2ver').value
+
+         } 
+
+            
+
+           
+
+           document.getElementById('hasilrowsver').innerHTML='Tunggu........';
+
+         $.post( srv+"main/daftarver/",{  li:li  ,fl2:fl2,a:aprv,eml:email  }, function( data ) {
+
+            
+
+             document.getElementById('hasilrowsver').innerHTML= data ;
+
+           
+
+              isidialog1b=document.getElementById('dialog1').innerHTML;
+
+             
+
+              document.getElementById('isiver').innerHTML='';
+
+          });
+
+     }
+
+
+
+
+
+document.getElementById("isi_dialog2").innerHTML="tunggu.....";
+
+var isidialog2=document.getElementById('dialog2').innerHTML;
+
+
+
+function setsnapdigi(sd)
+
+{
+
+  snapdigi=sd;
+
+}
+
+
+
+function downloadprojectluas(m)
+
+{
+
+   window.open(srvb+'main/downloadluasan/'+m,m);
+
+}
+
+
+
+function hapusluasan(m,li,fl2)
+
+{
+
+  if (confirm("Yakin Didelete") == true) {
+
+
+
+      $.post( srv+"main/projectluas/",{ li:li  ,fl2:fl2, a:aprv,eml:email,m:m  }, function( data ) {
+
+         
+
+             document.getElementById('isi_dialog2').innerHTML= data ;
+
+           
+
+              isidialog2=document.getElementById('isi_dialog2').innerHTML;
+
+              dorefresh2();
+
+          });
+
+   
+
+  } 
+
+}
+
+
+
+function projectluas(li=0)
+
+{
+
+  if(email=="")
+
+  {
+
+    alert('Anda belum login');
+
+    return;
+
+  }
+
+    if(li==-1)
+
+         {
+
+             li=0; fl2='';fl1='';
+
+         }else
+
+         {
+
+                
+
+          fl2=document.getElementById('filter2ver').value
+
+         } 
+
+  bolehinfo=0; myCan.style.display="none";
+
+  
+
+  document.getElementById("isi_dialog2").innerHTML="tunggu.....";
+
+  openDialog('dialog2', this);
+
+   $.post( srv+"main/projectluas/",{ li:li  ,fl2:fl2, a:aprv,eml:email  }, function( data ) {
+
+         
+
+             document.getElementById('isi_dialog2').innerHTML= data ;
+
+           
+
+              isidialog2=document.getElementById('isi_dialog2').innerHTML;
+
+            
+
+          });
+
+  
+
+}
+
+function verval()
+
+{
+
+ bolehinfo=0;snapdigi=0;
+
+ document.getElementById('dialog1').innerHTML=isidialog1b;
+
+ openDialog('dialog1', this);
+
+ s=" <div id='hasilrowsver' style='text-align:center'><span style='display:none'><input id='filter2ver'></span></div>"; 
+
+ document.getElementById('rowsver').innerHTML=s;
+
+
+
+ daftarver(-1);
+
+}
+
+var is_pluasbaru=0;
+
+function pluasbaru()
+
+{
+
+ myCan.style.display="none";is_pluasbaru=1;
+
+  alert('Silahkan plot polygon untuk hitung luas');
+
+  singdigit=0;
+
+  siapdigit();
+
+}
+
+function vervalbaru()
+
+{
+
+  myCan.style.display="none";is_pluasbaru=0;
+
+  alert('Silahkan plot polygon batas Proses Verifikasi Validadi');
+
+  singdigit=0;
+
+  siapdigit();
+
+}
+
+function verbaru()
+
+{
+
+  
+
+ const d = new Date();
+
+ let time = (d.getTime()*10)+(Math.round(Math.random()*10));
+
+ 
+
+
+
+  s="<hr>Data Baru Verifikasi <hr>  Kode Proses:<span id='kodeposes' >"+time+"</span>" ;
+
+  s+="<br><div id='daftarbaru'></div>";
+
+  s+="<br><b style='cursor:pointer;color:#77d' onclick=newpoint(); >Plot Point</b>";
+
+ s+="&nbsp;&nbsp;<span id='btnsavepoit'  >|&nbsp;&nbsp;<b style='cursor:pointer;color:#77d' onclick=savepoint();  >Save</b>&nbsp;&nbsp;|&nbsp;&nbsp;<b style='cursor:pointer;color:#77d' onclick=cancelpoint();  >Cancel</b> </span> ";
+
+
+
+  s+="<br> <b style='cursor:pointer;color:#77d' onclick=kelokasi()> GotoXY</b>"; 
+
+  document.getElementById('isiver').innerHTML=s;
+
+ isidialog1b=document.getElementById('dialog1').innerHTML;
+
+}
+
+
+
+function kelokasi()
+
+{
+
+   sx=(map.getBounds().getEast()+map.getBounds().getWest())/2;
+
+   sy=(map.getBounds().getNorth()+map.getBounds().getSouth())/2;
+
+   let lokasi  = prompt("koordinat yang dituju :", (sx+","+sy));
+
+
+
+           if (lokasi != null) {
+
+              lok=lokasi.split(",");
+
+               x1=lok[0]*1;
+
+               y1=lok[1]*1;
+
+              map.setView([y1,x1],19); xGPS=x1;yGPS=y1;
+
+            }
+
+}
+
+function diadesa()
+
+{
+
+ bolehinfo=0;
+
+ document.getElementById('dialog1').innerHTML=isidialog1c;
+
+ openDialog('dialog1', this);
+
+ //document.getElementById('idlokasi').value='106.788,-6.6788';
+
+}
+
+
+
+var kodedigit=0;
+
+
+
+function digiluas()
+
+ {
+
+  myCan.style.display="none";
+
+
+
+ }
+
+
+
+function siapdigit()
+
+{
+
+bolehinfo=0;
+
+document.getElementById('map').style.cursor = 'crosshair'; 
+
+jarakluas="";jarak=0;luas=0;
+
+highlight.clearLayers();singnxy=0;singxy=Array();
+
+ singxys="";
+
+if (singdigit<1)
+
+ {
+
+  //document.getElementById('map').style.cursor = 'crosshair';
+
+  
+
+   myCan.style.display="block";bolehinfo=0;
+
+  singdigit=1;
+
+ }else {singdigit=0;myCan.style.display="none";bolehinfo=1;}
+
+}
+
+
+
+document.getElementById('map').style.cursor = 'crosshair';
+
+
+
+function newpoint()
+
+{
+
+ singdigit=0;
+
+ kodedigit=1;siapdigit();
+
+ document.getElementById('inidia3').click();
+
+ alert('Plot Lokasi ICP di Land Mark yang bisa diidentifikasi di peta ');
+
+}
+
+
+
+
+
+function cancelpoint()
+
+{
+
+  isidialog1b=document.getElementById('dialog4').innerHTML;
+
+  verval();
+
+}
+
+function notiverval(a,m)
+
+{
+
+     var  p=a+"|"+m;
+
+    let pesan  = prompt("Notifikasi/pesan untuk Pelaksana :", "..." );
+
+    
+
+           if (pesan != null) {
+
+             p+="|"+pesan;
+
+              $.post(srv + 'main/notiverval/',{p:p},function(data){ 
+
+               alert(data);detilver(m);
+
+              });
+
+           }
+
+}
+
+function saveverval(a,m)
+
+{
+
+  
+
+  var s=document.getElementById("status"+a).value;
+
+  var p=a+"|"+s+"|"+m;
+
+ 
+
+  $.post(srv + 'main/saveverval/',{p:p,eml:email},function(data){
+
+          alert(data);
+
+          detilver(m);
+
+      });
+
+}
+
+function savepoint2()
+
+{
+
+  var up=document.getElementById('up2').innerHTML;
+
+  var m=document.getElementById('ms2').innerHTML;
+
+    ups=up.split("|");
+
+    data=Array();var v="";
+
+
+
+    if(ups.length > 1)
+
+    {
+
+      
+
+      for(j=0;j< ups.length;j++)
+
+      {
+
+         v1=ups[j];
+
+         v+=document.getElementById(v1).value+"|";
+
+      }
+
+       $.post(srv + 'main/savepoint2/',{u:up, v:v ,m:m },function(data){
+
+          alert(data);
+
+      });
+
+    } 
+
+}
+
+function savepoint()
+
+{
+
+ var s=document.getElementById('daftarbaru').innerHTML;
+
+  if(s=="")
+
+  {
+
+    alert('Belum ada data yang mau disave');
+
+  }else
+
+  {
+
+   
+
+     k=document.getElementById('kodeproses').innerHTML;
+
+     $.post(srv + 'main/savepoint/',{s:s,k:k,email:email},function(data){
+
+      alert(data);
+
+       if(data=="sukses")
+
+       {
+
+         alert ("sudah disimpan");
+
+         //cancelpoint();
+
+           isiicp(curm,curpvv,curS);
+
+       }
+
+    });
+
+  }
+
+}
+
+
+
+function isiicp(m,v,s)
+
+{
+
+  curS=s;
+
+  curpvv=v;
+
+  curm=m;
+
+  $.post(srv + 'main/isiicp/',{m:m,v:v,e:email,a:aprv,s:s },function(data){
+
+     
+
+      if(data>'')
+
+      {  
+
+         document.getElementById('isiver').innerHTML=data; 
+
+        isidialog1b=document.getElementById('dialog1').innerHTML;
+
+      }
+
+    }); 
+
+}
+
+
+
+ function detilver(m)
+
+ {
+
+   curm=m;
+
+    $.post(srv + 'main/detilver/',{m:m,e:email,a:aprv },function(data){
+
+     
+
+      if(data>'')
+
+      {  
+
+         document.getElementById('isiver').innerHTML=data; 
+
+        isidialog1b=document.getElementById('dialog1').innerHTML;
+
+      }
+
+    });
+
+ }
+
+function geserkan(x1,y1)
+
+{
+
+  let lokasi  = prompt("Masukkan Koordinat ICP hasil Pengukuran GPS:", +xGPS+","+yGPS);
+
+
+
+            if (lokasi == null) {
+
+              openDialog('dialog1', this); myCan.style.display="none"; 
+
+              return 0;
+
+            }
+
+
+
+           if (lokasi != null) {
+
+              lok=lokasi.split(",");
+
+               xi=lok[0]*1;
+
+               yi=lok[1]*1;
+
+      var lolos=1;
+
+              dd=getDistanceFromLatLonInKm(yi,xi,y1,x1)*1000;
+
+              if(dd>1 )
+
+              {
+
+                alert('Jarak terlalu besar ('+dd +' meter )');xGPS=xi;yGPS=yi;
+
+                openDialog('dialog1', this); myCan.style.display="none"; 
+
+                return 0;
+
+              }
+
+               
+
+     if(x1==xi)
+
+      {
+
+        if(y1==yi)
+
+        {lolos=0;}
+
+      }
+
+     if(lolos==1)
+
+      {
+
+        
+
+
+
+         let Lanjut = confirm('siap diupdate titik plot ICP berjarak '+dd + ' meter dari GPS ICP');
+
+
+
+        if(Lanjut)
+
+       {
+
+         //alert ('m='+ curm + 'v=' + curpvv + 'curIDplot:'+ curIDplot );
+
+
+
+         $.post(srv + 'main/updateicp/',{m:curm,v:curpvv,e:email,a:aprv,s:curS,x1:x1,y1:y1,xi:xi,yi:yi,id: curIDplot },function(data){
+
+        
+
+         if(data>'')
+
+        {  
+
+           alert(data);
+
+          //document.getElementById('isiver').innerHTML=data; 
+
+          //isidialog1b=document.getElementById('dialog1').innerHTML;
+
+            isiicp(curm,curpvv,curS);
+
+         }
+
+         });
+
+       }          
+
+          openDialog('dialog1', this); myCan.style.display="none";  
+
+      } else
+
+       {
+
+          alert('Lokasi ICP di Peta tidak mungkin sama persis dengan ICP hasil pengukuran GPS');
+
+           openDialog('dialog1', this); myCan.style.display="none";   
+
+       }
+
+     }
+
+}
+
+function tambahkan(x1,y1)
+
+{
+
+   x1=Math.round(x1*10000000)/10000000;
+
+   y1=Math.round(y1*10000000)/10000000;
+
+
+
+    $.post(srv + 'main/vermbtiles/',{x:x1,y:y1,v:curpvv},function(data){
+
+     
+
+     
+
+    
+
+     
+
+      if(data>"")
+
+     { 
+
+         
+
+       //1671603261118| Penajam Paser Utara|fu
+
+       d=data.split("|");
+
+
+
+    let lokasi  = prompt("Masukkan Koordinat ICP hasil Pengukuran GPS:", +xGPS+","+yGPS);
+
+
+
+            if (lokasi == null) {
+
+              openDialog('dialog1', this); myCan.style.display="none"; 
+
+              return 0;
+
+            }
+
+
+
+           if (lokasi != null) {
+
+              lok=lokasi.split(",");
+
+               xi=lok[0]*1;
+
+               yi=lok[1]*1;
+
+      var lolos=1;
+
+              dd=getDistanceFromLatLonInKm(yi,xi,y1,x1)*1000;
+
+              if(dd>1 )
+
+              {
+
+                alert('Jarak terlalu besar ('+dd +' meter');xGPS=xi;yGPS=yi;
+
+                openDialog('dialog1', this); myCan.style.display="none"; 
+
+                return 0;
+
+              }
+
+               
+
+     if(x1==xi)
+
+      {
+
+        if(y1==yi)
+
+        {lolos=0;}
+
+      }
+
+     if(lolos==1)
+
+      {
+
+      s=document.getElementById('daftarbaru').innerHTML;
+
+      s+="PP: "+x1+","+y1+" ICP: "+xi +"," +  yi+" VP: LOK: "+d[1]+" TP:"+d[2]+" ID:" + d[0]+"<br>";
+
+      document.getElementById('daftarbaru').innerHTML=s;
+
+      isidialog1b=document.getElementById('dialog1').innerHTML;
+
+      openDialog('dialog1', this); myCan.style.display="none";  
+
+      } else
+
+       {
+
+          alert('Lokasi ICP di Peta tidak mungkin sama persis dengan ICP hasil pengukuran GPS');
+
+           openDialog('dialog1', this); myCan.style.display="none";   
+
+       }
+
+     }
+
+   } else {alert('Dilokasi tersebut belum ada foto drone atau diluar area AOI-PVV');
+
+       openDialog('dialog1', this); myCan.style.display="none";   }
+
+ });
+
+}
+
+
+
+function saveppv()
+
+{
+
+           var p2=document.getElementById('kodep').innerHTML;
+
+           var d2=document.getElementById('daf9b').innerHTML;
+
+           $.post(srv+'main/svpvv', { p:p2 ,d:d2,eml:email }, function(data){ 
+
+              
+
+              if(data>'')
+
+               {
+
+                   alert(data);    
+
+                  
+
+               } 
+
+           });
+
+} 
+
+function mapsetview(x1,y1,x2,y2)
+
+{
+
+ xGPS=x1;yGPS=y1;
+
+ map.setView([y2,x2],19); 
+
+}  
+
+
+
+function icpreplot(m1,m2)
+
+{
+
+ 
+
+  curpvv=m1;
+
+  curIDplot=m2;
+
+ singdigit=0;
+
+ kodedigit=10;siapdigit();
+
+ document.getElementById('inidia3').click();
+
+ alert('RePlot Lokasi ICP di Land Mark yang bisa diidentifikasi di peta ');
+
+}  
+
+
+
+function ipuser()
+
+{
+
+    // $.post(srv+'main/ipuser', { p:email }, function(data){  
+
+       $.post(srvb+'main/totreq', { p:email }, function(data){ 
+
+            if(data>"")
+
+               {
+
+               document.getElementById('yangonline').innerHTML=data + ' req/mnt' ;              
+
+               }
+
+           });
+
+  setTimeout(ipuser, 60000);
+
+}
+
+// document.getElementById('yangonline').innerHTML="";
+
+//ipuser();
+
+
+
+function viewxyz(a,m)
+
+ {
+
+   var F16=document.getElementById("F16");
+
+   F16.m.value=m;
+
+   F16.action="https://petadasar.atrbpn.go.id/main/viewxyz"+a;
+
+   F16.target=m;
+
+   F16.submit();
+
+
+
+ }
+
+
+
+$.post('https://petadasar.atrbpn.go.id/main/upidx/', { u:1 }, function(data){
+
+});
+
+
+
+//alert('Dalam Perbaikan sebagian fungsi belum optimal');
+
+
+
+function bukadtm(a)
+
+{
+
+  let cx=map.getCenter().lng;
+
+  let cy=map.getCenter().lat;
+
+
+
+  let a1='https://petadasar.atrbpn.go.id/main/viewdtm/53726_34380/#17/'+cy+'/'+cx+'/0/62';
+
+   window.open(a1,'kotak' ) ;   
+
+}
+
+function bukalod(a)
+
+{
+
+  let cx=map.getCenter().lng;
+
+  let cy=map.getCenter().lat;
+
+
+
+  let a1=a+'?x='+cx+'&y='+cy;
+
+   window.open(a1,'kotak' ) ;   
+
+}
+
+
+
+
+
+function buka(a)
+
+{
+
+ 
+
+ window.open(a,'kotak' ) ;   
+
+    
+
+
+
+}
+
+
+
+
+
+

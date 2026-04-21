@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- Versi Perbaikan: Mendukung Akses Lokal & Street View -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>ATR/BPN Map Viewer - FIX VERSION</title>
+  
+  <meta name="viewport" content="initial-scale=1.0, user-scalable=no">
+  <!-- Menggunakan sumber daya lokal yang telah Anda unduh -->
+  <link rel="stylesheet" href="./TMS_files/leaflet.css">
+  <link rel="stylesheet" href="./TMS_files/dialog.css">
+  <link rel="stylesheet" href="./TMS_files/map.css">
+  <link rel="stylesheet" href="./TMS_files/L.Control.Locate.css">
+  <link rel="stylesheet" href="./TMS_files/font-awesome.min.css">
+  <link rel="stylesheet" href="./TMS_files/all.min.css">  
+
+  <script src="./TMS_files/dialog.js.download"></script>
+  <script src="./TMS_files/utils.js.download"></script>
+  <script src="./TMS_files/leaflet-src.js.download"></script>
+  <script src="./TMS_files/jquery.min.js.download"></script>
+  <script src="./TMS_files/L.Control.Locate.min.js.download"></script>
+
+  <link rel="stylesheet" href="./TMS_files/autocomplete.min.css">
+  <script src="./TMS_files/autocomplete.min.js.download"></script>
+
+  <style>
+    html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; background: #222; }
+    #fix-overlay {
+        position: absolute; top: 10px; right: 60px; z-index: 1000;
+        background: rgba(230, 126, 34, 0.9); color: white; padding: 10px 15px;
+        border-radius: 5px; font-family: sans-serif; font-size: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3); border: none; cursor: pointer;
+    }
+    #fix-overlay:hover { background: #d35400; }
+  </style>
+
+  <script>
+    // Inisialisasi variabel lingkungan BPN agar tidak error di localhost
+    var hp=''; var aprv='1'; var email='user@local'; 
+    var srvb = 'https://petadasar.atrbpn.go.id/';
+    var srv = 'https://petadasar.atrbpn.go.id/';
+    var tt = '1776745168';
+    var ts = '1776749443';
+    var Gfas='1'; // Aktifkan fitur
+
+    // Override fungsi init untuk menambahkan Proxy jika diperlukan
+    function fixConnection() {
+        window.open("https://petadasar.atrbpn.go.id/main/map/14/16124/8144", "_blank");
+        alert("PENTING:\n1. Di tab baru, klik 'Advanced' -> 'Proceed to petadasar.atrbpn.go.id'.\n2. Setelah gambar muncul, REFRESH halaman ini.");
+    }
+  </script>
+  
+  <!-- Memuat logika peta asli -->
+  <script src="./TMS_files/map5.js.download"></script>
+
+  <script>
+    // Perbaikan setelah map5.js dimuat
+    var originalInit = init;
+    init = function() {
+        originalInit();
+        
+        // Tambahkan layer tambahan secara manual jika Lpdp gagal
+        var corsProxy = ""; // Bisa diisi "https://corsproxy.io/?" jika masih gagal
+        var droneUrl = corsProxy + "https://petadasar.atrbpn.go.id/main/wms/{z}/{x}/{y}";
+        
+        L.tileLayer(droneUrl, {
+            maxZoom: 21,
+            attribution: 'Foto Drone ATR/BPN'
+        }).addTo(map);
+
+        // Paksa Center ke koordinat yang Anda inginkan (Banjarbaru)
+        map.setView([-3.4445, 114.8322], 14);
+    };
+  </script>
+</head>
+
+<body onload="init()">
+
+  <button id="fix-overlay" onclick="fixConnection()">PERBAIKI PETA (PROCEED)</button>
+
+  <div id="map" class="leaflet-container leaflet-retina leaflet-fade-anim"></div>
+
+  <div id="myCanvas" style="z-index: 3000; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); cursor: pointer; display: none;" onmouseup="derder();">
+    <img src="./TMS_files/t.png" width="40" height="40">
+  </div>
+
+  <div id="dialog_layer" class="dialogs">
+    <!-- Konten Dialog Asli -->
+    <div role="dialog" id="dialog1" aria-labelledby="dialog1_label" aria-modal="true" class="hidden">
+      <div class="dialog_form"><br><br>
+        <table width="100%">
+          <tbody><tr>
+            <td align="center"><strong style="color:#00d">CSRT BIG</strong></td>
+            <td align="center"><strong style="color:#00d">AIRBORNE BIG</strong></td>
+            <td align="center"><strong style="color:#00d">DRONE ATR/BPN</strong></td>
+          </tr>
+        </tbody></table>
+      </div>
+      <div class="dialog_form_actions"><button type="button" onclick="closeDialog(this)">Close</button></div>
+    </div>
+  </div>
+
+</body></html>

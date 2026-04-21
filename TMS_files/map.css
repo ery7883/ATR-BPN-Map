@@ -1,0 +1,95 @@
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(Montserrat-Regular.ttf) format('ttf');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: bold;
+  font-display: swap;
+  src: url(Montserrat-Bold.ttf) format('ttf');
+}
+body{font-family: 'Montserrat'; }
+div#dialog1 {
+    border: 0;
+    border-radius: 20px;
+}
+.dialog_form_actions button:last-child:before {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 26px;
+    height: 2px;
+    background: #d75e5e;
+    transform: rotate(45deg);
+}
+.dialog_form_actions button:last-child:after {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 26px;
+    height: 2px;
+    background: #d75e5e;
+    transform: rotate(-45deg);
+}
+
+.dialog_form_actions button:last-child {
+    border: 0;
+    padding: 0;
+    background: #fde2e2;
+    font-family: 'Montserrat';
+    text-transform: uppercase;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+    border-radius: 5px;
+    border: 1px solid #e18d8d !important;
+	outline:none;
+	cursor:pointer;
+}
+.dialog_form > table td {
+    width: 30%;
+    background-image: linear-gradient(180deg,#143079 10%,#0e1f4a 100%);
+    padding: 10px 0 15px;
+    border-radius: 10px;
+    color: #fff;
+}
+.dialog_form > table td * {
+    color: #fff !important;
+}
+
+.dialog_form > table span {
+    font-weight: bold;
+    line-height: normal;
+}
+div#hasilquery tr:first-child td {
+    font-weight: bold;
+}
+
+div#hasilquery td {
+    padding: 3px 5px;
+    border-top: 1px solid #ccc;
+}
+div#hasilquery table {
+    font-size: 11pt;
+    border-collapse: collapse;
+}
+div#hasilquery {
+    margin-top: 40px;
+}
+@media(max-width:767px){
+.dialog_form_actions button:last-child {
+    left: 0;
+    right: auto;
+    position: relative;
+}
+}

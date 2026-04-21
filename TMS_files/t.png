@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>TMS</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.3/leaflet.css" />
+
+
+
+
+  <link rel="stylesheet" href="https://petadasar.atrbpn.go.id/dist/css/dialog.css" />
+
+  <link rel="stylesheet" href="https://petadasar.atrbpn.go.id/dist/css/map.css" />
+
+  <link rel="stylesheet" href="https://petadasar.atrbpn.go.id/dist/css/L.Control.Locate.css" />
+  <link rel="stylesheet" href="https://petadasar.atrbpn.go.id/plugins/font-awesome/css/font-awesome.min.css">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />  
+
+  <script src="https://petadasar.atrbpn.go.id/dist/js/dialog.js"></script>
+  <script src="https://petadasar.atrbpn.go.id/dist/js/utils.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.3/leaflet-src.js"></script>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+
+  <script src="https://petadasar.atrbpn.go.id/dist/js/L.Control.Locate.min.js"></script>
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/tomik23/autocomplete@1.8.5/dist/css/autocomplete.min.css" />
+  <script src="https://cdn.jsdelivr.net/gh/tomik23/autocomplete@1.8.5/dist/js/autocomplete.min.js"></script>
+
+
+
+
+  <script>
+    var hp='';var aprv='';var email='';    var srvb = 'https://petadasar.atrbpn.go.id/';
+    var srv = 'https://petadasar.atrbpn.go.id/';
+    var tt = '1776745168';
+    var ts = '1776749694';
+    var Gfas='0';
+    eval(function(p,a,c,k,e,r){e=String;if(!''.replace(/^/,String)){while(c--)r[c]=k[c]||c;k=[function(e){return r[e]}];e=function(){return'\\w+'};c=1};while(c--)if(k[c])p=p.replace(new RegExp('\\b'+e(c)+'\\b','g'),k[c]);return p}('0="1://2.3/";',4,4,'srv|https|spprbpn|net'.split('|'),0,{}))
+    
+   
+    eval(function(p, a, c, k, e, r) {
+      e = function(c) {
+        return c.toString(a)
+      };
+      if (!''.replace(/^/, String)) {
+        while (c--) r[e(c)] = k[c] || e(c);
+        k = [function(e) {
+          return r[e]
+        }];
+        e = function() {
+          return '\\w+'
+        };
+        c = 1
+      };
+      while (c--)
+        if (k[c]) p = p.replace(new RegExp('\\b' + e(c) + '\\b', 'g'), k[c]);
+      return p
+    }('2=5+\'6/3/7.3?8=\'+9;a 1=4.b(\'c\');1.d=2;4.e(\'f\')[0].g(1);', 17, 17, '|s1|sr|js|document|srvb|dist|map5|t|ts|var|createElement|script|src|getElementsByTagName|head|appendChild'.split('|'), 0, {}))
+  </script>
+
+  <style>
+    html,
+    body,
+    #map {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    #slider {
+      position: absolute;
+      top: 70px;
+      left: 10px;
+    }
+
+    .rating{
+	position: absolute;
+	top:95%;
+	left: 50%;
+	transform: translate(-50%, -50%) rotateY(180deg);
+	display: flex;
+}
+.rating input{
+	display: none;
+}
+.rating label{
+	display: block;
+	cursor: pointer;
+	width: 40px;
+	/*background: #ccc;*/
+}
+.rating label:before{
+	content:'\f005';
+	font-family: fontAwesome;
+	position: relative;
+	display: block;
+	font-size: 40px;
+	color: #101010;
+}
+.rating label:after{
+	content:'\f005';
+	font-family: fontAwesome;
+	position: absolute;
+	display: block;
+	font-size: 40px;
+	color: #fffa00;
+	top:0;
+	opacity: 0;
+	transition: .5s;
+	text-shadow: 0 2px 5px rgba(0,0,0,.5);
+}
+.rating label:hover:after,
+.rating label:hover ~ label:after,
+.rating input:checked ~ label:after
+{
+	opacity: 1;
+}
+
+  </style>
+</head>
+
+<body onload="init()">
+
+  <!-- search container -->
+
+
+  <div id="map"></div>
+  <div id="myCanvas" style=' z-index:3000;position:absolute;top:0px;left:0px;width:40;height:40;cursor:pointer;display:none' onmouseup=derder();>
+    <img src='../../t.png' width=40 height=40>
+  </div>
+  <div id="slider">
+    <input style='display:none' type="range" min="0" max="1" step="0.1" value="1" oninput="overlay.setOpacity(this.value)"><br>
+    <select onchange=goto(this.value); style='display:none'>
+
+      <option value='-7.634,110.7421'>Jelobo</option>
+      <option value='-6.4958,107.1622'>Cariu</option>
+      <option value='-3.9984,105.5642'>KTM Trans</option>
+      <option value='-6.6209555,105.6884765'>Pandeglang</option>
+    </select>
+
+  </div>
+
+  </span>
+  <script>
+    var Lok;
+
+    function goto(a1) {
+      a = a1.split(",");
+      map.setView([a[0], a[1]], 12);
+    }
+
+
+    function refgrid() {
+      const d = new Date();
+      let time = d.getTime();
+      gMeta.clearLayers();
+      var layerAjaxRequest = new XMLHttpRequest();
+      layerAjaxRequest.onreadystatechange = function() {
+        if (layerAjaxRequest.readyState == 4) {
+
+          if (layerAjaxRequest.status == 200 || window.location.href.indexOf("http") == -1) {
+
+            jsondata = eval("(" + layerAjaxRequest.responseText + ")")
+
+
+            for (j = 0; j < jsondata.length; j++) {
+
+              var xy = jsondata[j]['batas'];
+              var bounds = [
+                [xy[1], xy[0]],
+                [xy[3], xy[2]]
+              ];
+              var m4 = L.rectangle(bounds, {
+                color: "#ff7800",
+                weight: 1
+              }); //.addTo(map);
+              gMeta.addLayer(m4);
+              map.addLayer(gMeta);
+            }
+
+
+          } else {
+            alert("An error has occured making the request");
+          }
+        }
+      }
+
+      layerAjaxRequest.open("GET", (mtdt + "?" + time), false);
+      layerAjaxRequest.send(null);
+    }
+  </script>
+  <div id="dialog_layer" class="dialogs">
+    <div role="dialog" id="dialog1" aria-labelledby="dialog1_label" aria-modal="true" class="hidden">
+
+            <div class="dialog_form"><br><br>
+        <table width=100%>
+          <tr>
+            <td align=center><span style='cursor:pointer;font-size:20px;color:#00d' onclick=daftar('csrts',-1)>34,811,128 Ha</span> <br>
+              <strong style='cursor:pointer;color:#00d' onclick=daftar('csrts',-1);>CSRT BIG</strong>
+            </td>
+            <td align=center>
+              <span style='cursor:pointer;font-size:20px;color:#00d' onclick=daftar('fus',-1)>2,855,628 Ha</span> <br>
+              <strong style='cursor:pointer;color:#00d' onclick=daftar('fus',-1);>Foto&nbspAirbone BIG</strong>
+            </td>
+            <td align=center>
+              <span style='cursor:pointer;font-size:20px;color:#00d' onclick=daftar('drones',-1)>18,697,068 Ha </span> <br>
+              <strong style='cursor:pointer;color:#00d' onclick=daftar('drones',-1);>Drone&nbsp;ATR/BPN</strong>
+            </td>
+          </tr>
+          <tr>
+            	 <td align=center   >
+                <span style='cursor:pointer;font-size:20px;color:#00d' onclick=daftar('mappa',-1) >1,852,056 Ha</span> <br>
+              <strong  style='cursor:pointer;color:#00d' onclick=daftar('mappa',-1); >Drone PTSL <br> (Mappa) </strong>  
+              </td>
+          <td align=center>
+            <span style='cursor:pointer;font-size:20px;color:#00d' onclick=daftar('tpnm',-1)>12 </span> <br>
+            <strong style='cursor:pointer;color:#00d' onclick=daftar('tpnm',-1);>Toponimi</strong>
+          </td>
+
+         <td align=center>
+            <span style='cursor:pointer;font-size:20px;color:#00d' onclick=window.open('https://petadasar.atrbpn.go.id/main/listdtm/','dtm'); >259,696 Grid</span> <br>
+            <strong style='cursor:pointer;color:#00d' onclick=window.open('https://petadasar.atrbpn.go.id/main/listdtm/','dtm');  >DTM</strong>
+          </td>
+          
+          
+
+          </tr>
+
+        </table>
+        <div id=hasilquery style='text-align:center'><span style='display:none'><input id='filter1' value='namalokasi'><input id='filter2'></span>
+
+        </div>
+      </div>
+      <div class="dialog_form_actions">
+        <button type="button" onclick="openDialog('dialog2', this, 'dialog2_para1')" style='display:none'>
+          Verify Address
+        </button>
+        <button type="button" onclick="replaceDialog('dialog3', undefined, 'dialog3_close_btn')" style='display:none'>
+          Add
+        </button>
+        <button type="button" onclick="closeDialog(this)">
+          Close
+        </button>
+      </div>
+    </div>
+    <div id="dialog2" role="dialog" aria-labelledby="dialog2_label" aria-describedby="dialog2_desc" aria-modal="true" class="hidden" style="top:100px">
+      <div id='isi_dialog2'>Silahkan buka metadata untuk melakukan aktifitas verivikasi dan validasi</div>
+      <div class="dialog_form_actions">
+
+        <button type="button" onclick="closeDialog(this)">
+          Close
+        </button>
+      </div>
+    </div>
+    <div id="dialog3" role="dialog" aria-labelledby="dialog3_label" aria-describedby="dialog3_desc" aria-modal="true" class="hidden">
+      <table align=center width=100%>
+        <tr>
+          <td align=center colspan=2>
+            <h2>Pencarian Desa dan Kelokasi Koordinat</h2>
+          </td>
+        </tr>
+        <tr>
+          <td colspan=2>
+            <span id='hasilcaridesa'>
+              <table width=100%>
+                <td align=right>Nama&nbsp;Desa</td>
+                <td><input type=text id='idcari'> <button onclick=caridesa();>Cari</button>
+                &nbsp; <button onclick=kelokasi()> Kelokasi Koordinat</button> </td>
+                 
+              </table>
+            </span>
+        </tr>
+
+      </table>
+
+      <div class="dialog_form_actions">
+        <button type="button" id="dialog3_close_btn" onclick="closeDialog(this)">
+          OK
+        </button>
+      </div>
+    </div>
+    <div id="dialog4" role="dialog" aria-labelledby="dialog4_label" aria-describedby="dialog4_desc" class="hidden" aria-modal="true">
+
+      
+    </div>
+
+</body>
+<script>
+var isidialog1a=document.getElementById('dialog1').innerHTML;
+var isidialog1b=document.getElementById('dialog4').innerHTML;
+var isidialog1c=document.getElementById('dialog3').innerHTML;
+
+
+
+
+  //alert(isidialog1a);
+</script>
+<form method='POST' name='F16' id='F16' >
+<input type='hidden' name='m'>
+
+</form>
+</html>
